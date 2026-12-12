@@ -96,7 +96,7 @@ export function connectServer(directory: RemoteTeamDirectoryClient, host: Remote
     get connecting() {
       return connecting;
     },
-    networkRestored: peer.networkRestored,
+    networkRestored: () => peer.networkRestored(),
     async connect(): Promise<void> {
       connecting = true;
       try {

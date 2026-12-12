@@ -56,7 +56,8 @@ async function accountFetch(input: RequestInfo | URL, init?: RequestInit): Promi
   const body = request.body ? await request.text() : undefined;
   signal.throwIfAborted();
   return new Promise<Response>((resolve, reject) => {
-    const abort = () => reject(signal.reason);
+    const abort = () =>
+      reject(signal.reason instanceof Error ? signal.reason : new DOMException(undefined, "AbortError"));
     signal.addEventListener("abort", abort, { once: true });
     requestUrl({
       url: request.url,
@@ -73,6 +74,10 @@ async function accountFetch(input: RequestInfo | URL, init?: RequestInit): Promi
   });
 }
 
+function readChallengeId(value: unknown): string | null {
+  return isDynamicRecord(value) && isString(value.challengeId) ? value.challengeId : null;
+}
+
 export async function requestCode(apiUrl: string, email: string): Promise<string | null> {
   const response = await accountFetch(`${apiUrl}/v1/auth/email/start`, {
     method: "POST",
@@ -80,17 +85,24 @@ export async function requestCode(apiUrl: string, email: string): Promise<string
     body: JSON.stringify({ email }),
     signal: AbortSignal.timeout(20_000),
   });
-  if (!response.ok) return null;
-  const value = await response.json();
-  return isDynamicRecord(value) && isString(value.challengeId) ? value.challengeId : null;
+  return response.ok ? readChallengeId(await response.json()) : null;
+}
+
+function storedString(value: unknown): string | null {
+  return isString(value) ? value : null;
 }
 
 function deviceId(app: App): string {
-  const previous = app.loadLocalStorage(DEVICE);
-  if (isString(previous) && isUuidV4(previous)) return previous;
+  const previous = storedString(app.loadLocalStorage(DEVICE));
+  if (previous && isUuidV4(previous)) return previous;
   const id = crypto.randomUUID();
   app.saveLocalStorage(DEVICE, id);
   return id;
+}
+
+function readVerifiedSession(apiUrl: string, value: unknown): Session | null {
+  if (!isDynamicRecord(value) || !isDynamicRecord(value.user)) return null;
+  return readSession({ apiUrl, token: value.sessionToken, userId: value.user.id, email: value.user.email });
 }
 
 export async function verifyCode(app: App, apiUrl: string, challengeId: string, code: string): Promise<Session | null> {
@@ -100,10 +112,7 @@ export async function verifyCode(app: App, apiUrl: string, challengeId: string, 
     body: JSON.stringify({ challengeId, code, deviceId: deviceId(app), deviceName: "Obsidian", platform: "unknown" }),
     signal: AbortSignal.timeout(20_000),
   });
-  if (!response.ok) return null;
-  const value = await response.json();
-  if (!isDynamicRecord(value) || !isDynamicRecord(value.user)) return null;
-  return readSession({ apiUrl, token: value.sessionToken, userId: value.user.id, email: value.user.email });
+  return response.ok ? readVerifiedSession(apiUrl, await response.json()) : null;
 }
 
 export async function revokeSession(session: Session): Promise<void> {
@@ -124,10 +133,7 @@ export function serverDirectory(app: App, session: Session): RemoteTeamDirectory
     fetch: accountFetch,
     verifyHostKeySignature: verifyEd25519Base64Url,
     hostKeys: {
-      get: async (id) => {
-        const pinned = app.loadLocalStorage(key(id));
-        return isString(pinned) ? pinned : null;
-      },
+      get: async (id) => storedString(app.loadLocalStorage(key(id))),
       set: async (id, publicKey) => app.saveLocalStorage(key(id), publicKey),
     },
   });
