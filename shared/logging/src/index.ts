@@ -338,9 +338,11 @@ function redactEmbeddedJson(value: string, emails: boolean, unscanned: Unscanned
   return result + value.slice(index);
 }
 
+const parseLogValue: (text: string) => LogValue = JSON.parse;
+
 function parseRedacted(candidate: string, emails: boolean): string | null {
   try {
-    const parsed = JSON.parse(candidate);
+    const parsed = parseLogValue(candidate);
     const converted = convertValue(parsed, new Set<object>(), { emails, unscanned: "drop" });
     if (unchangedKeyCount(parsed, converted) === writtenKeyCount(candidate)) return candidate;
     return JSON.stringify(converted) ?? null;
@@ -529,7 +531,7 @@ function formatParam(param: LogValue): string {
     const redacted = redactText(param);
     return redacted.length > MAX_PARAM_LENGTH ? `${redacted.slice(0, MAX_PARAM_LENGTH)}…` : redacted;
   }
-  const serialized = JSON.stringify(redactValue(param)) ?? String(param);
+  const serialized = JSON.stringify(redactValue(param)) ?? "undefined";
   return serialized.length > MAX_PARAM_LENGTH ? `${serialized.slice(0, MAX_PARAM_LENGTH)}…` : serialized;
 }
 
@@ -546,7 +548,12 @@ export function resolveLogLevel(raw: string | undefined, fallback: LogLevel = "i
   return fallback;
 }
 
-const tees = new Set<{ prefixes: ReadonlySet<string>; sink: (line: string) => void }>();
+interface LogTee {
+  prefixes: ReadonlySet<string>;
+  sink: (line: string) => void;
+}
+
+const tees = new Set<LogTee>();
 
 export function teeLogLines(prefixes: readonly string[], sink: (line: string) => void): () => void {
   const tee = { prefixes: new Set(prefixes), sink };
@@ -556,12 +563,17 @@ export function teeLogLines(prefixes: readonly string[], sink: (line: string) =>
   };
 }
 
+function writeTee(tee: LogTee, line: string): void {
+  try {
+    tee.sink(line);
+  } catch {
+    return;
+  }
+}
+
 function writeTees(prefix: string, line: string): void {
   for (const tee of tees) {
-    if (!tee.prefixes.has(prefix)) continue;
-    try {
-      tee.sink(line);
-    } catch {}
+    if (tee.prefixes.has(prefix)) writeTee(tee, line);
   }
 }
 

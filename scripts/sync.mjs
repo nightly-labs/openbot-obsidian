@@ -23,6 +23,8 @@ for (const { fileName } of program.getSourceFiles()) {
   if (fileName.startsWith(packages + sep)) files.set(join("shared", relative(packages, fileName)), fileName);
   if (fileName.startsWith(join(plugin, "src") + sep)) files.set(relative(plugin, fileName), fileName);
 }
+files.set("shared/team-client/src/client-runtime.ts", join(plugin, "adapters/client-runtime.ts"));
+files.set("shared/contracts/src/reaction-pattern.ts", join(plugin, "adapters/reaction-pattern.ts"));
 for (const [name, input] of files) {
   const output = join(root, name);
   mkdirSync(dirname(output), { recursive: true });

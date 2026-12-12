@@ -11,12 +11,16 @@ mkdirSync(directory, { recursive: true });
 
 const source = join(root, "src");
 
+const reactionPattern = readFileSync(
+  join(root, "node_modules/emoji-test-regex-pattern/dist/emoji-17.0/javascript.txt"),
+  "utf8",
+).trim();
 const licenses = [
   "LICENSE",
   "node_modules/effect/LICENSE",
   "node_modules/@noble/ed25519/LICENSE",
   "node_modules/@noble/hashes/LICENSE",
-  "node_modules/emoji-regex/LICENSE-MIT.txt",
+  "node_modules/emoji-test-regex-pattern/LICENSE",
   "node_modules/fflate/LICENSE",
 ].map((path) => readFileSync(join(root, path), "utf8").trim());
 
@@ -33,7 +37,10 @@ await build({
 ${licenses.join("\n\n")}
 */`,
   },
-  define: { OPENBOT_CATALOGS: JSON.stringify(catalogs) },
+  define: {
+    OPENBOT_CATALOGS: JSON.stringify(catalogs),
+    OPENBOT_REACTION_PATTERN: JSON.stringify(reactionPattern),
+  },
   minify: true,
 });
 

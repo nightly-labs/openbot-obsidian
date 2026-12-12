@@ -91,10 +91,12 @@ npm run build
 ```
 
 The build writes `dist/openbot.zip` and the three files in `dist/openbot/`.
-The `shared/` directory contains the required TypeScript sources from
-[OpenBot](https://github.com/nightly-labs/openbot/tree/921680cd6e8a18e56688411de3bb6643c201e9f5/packages).
-The logging and chat text functions also include changes for older versions of WebKit.
-The build uses these local files. It does not need an OpenBot checkout or a desktop installation.
+The `shared/` directory contains the OpenBot sources that the plugin uses. They are based on
+[OpenBot](https://github.com/nightly-labs/openbot/tree/921680cd6e8a18e56688411de3bb6643c201e9f5/packages)
+and include the WebKit and type safety changes for this plugin.
+The plugin uses the Obsidian window for timers. The build reads the Unicode 17 emoji
+pattern from `emoji-test-regex-pattern`. It includes the pattern in `main.js`.
+The build does not need an OpenBot checkout or a desktop installation.
 
 To update the sources, first build and test the Obsidian plugin in your OpenBot checkout.
 Then run `node scripts/sync.mjs /path/to/openbot` in this repository. Check the changes,
