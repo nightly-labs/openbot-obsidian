@@ -1,6 +1,6 @@
 {
   "name": "openbot-obsidian",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Chat with your OpenBot agents in the sidebar. Share the open note or selected text with a message.",
   "private": true,
   "type": "module",
