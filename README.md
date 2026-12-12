@@ -60,7 +60,7 @@ and copy text. The plugin does not change any note. Changing agents or servers c
 
 ## Privacy and sign-out
 
-The account service at `openbot.run` or the service you select handles email sign-in,
+The account service at `https://api.openbot.run` or the service you select handles email sign-in,
 server lists and connection tickets. OpenBot Signal sets up an encrypted WebRTC
 connection to the server. A TURN relay carries encrypted traffic when needed.
 
@@ -68,6 +68,7 @@ The plugin reads note text only when you attach it. It includes the file name an
 attached text when you send the message. The plugin masks recognized secrets.
 Check for other private information before you send. The server stores the message.
 The agent's model provider and people with access to the chat can receive it.
+Only **Copy** writes a message to the clipboard. The plugin does not read the clipboard.
 The plugin does not collect analytics. See [Privacy](PRIVACY.md) for storage details
 and the [OpenBot privacy notice](https://github.com/nightly-labs/openbot/blob/main/PRIVACY.md)
 for account and server data use.
@@ -78,23 +79,27 @@ session and requests revocation on the account service. Sent messages stay in th
 
 ## Build from source
 
-Use Git and [Bun](https://bun.sh/) 1.4.2. The `openbot` submodule pins the shared
-client, protocol, redaction and language code to a specific OpenBot commit.
-The build uses five packages from that repository. It does not install the desktop app.
+Use Git, Node.js 22.12 or later and npm. To build a specific release, check out
+the tag for that release before you install the dependencies.
 
 ```sh
-git clone --recurse-submodules --shallow-submodules https://github.com/nightly-labs/openbot-obsidian.git
+git clone https://github.com/nightly-labs/openbot-obsidian.git
 cd openbot-obsidian
-bun install --frozen-lockfile --ignore-scripts
-bun run typecheck
-bun run build
+npm ci --ignore-scripts
+npm run typecheck
+npm run build
 ```
 
-If you cloned the repository without submodules, run
-`git submodule update --init --depth 1` before you install dependencies.
-
 The build writes `dist/openbot.zip` and the three files in `dist/openbot/`.
-To check a specific release, check out its tag and update the submodule first.
+The `shared/` directory contains the required TypeScript sources from
+[OpenBot](https://github.com/nightly-labs/openbot/tree/921680cd6e8a18e56688411de3bb6643c201e9f5/packages).
+The logging and chat text functions also include changes for older versions of WebKit.
+The build uses these local files. It does not need an OpenBot checkout or a desktop installation.
+
+To update the sources, first build and test the Obsidian plugin in your OpenBot checkout.
+Then run `node scripts/sync.mjs /path/to/openbot` in this repository. Check the changes,
+build the plugin and compare the three files with the files in the tested build.
+
 After installation, sign in with a test account. Attach a note and remove it.
 Send a selection to a test agent, check the reply and sign out.
 

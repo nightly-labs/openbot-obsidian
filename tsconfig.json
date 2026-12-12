@@ -1,13 +1,33 @@
 {
-  "extends": "./openbot/tsconfig.base.json",
   "compilerOptions": {
+    "target": "ES2023",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "resolveJsonModule": true,
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noEmit": true,
+    "incremental": true,
+    "isolatedModules": true,
+    "allowSyntheticDefaultImports": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
     "types": ["node"],
     "verbatimModuleSyntax": true,
     "paths": {
       "@openbot/i18n": ["./catalogs.ts"],
-      "@openbot/i18n/locale": ["./openbot/packages/i18n/src/locale.ts"],
-      "@openbot/i18n/message": ["./openbot/packages/i18n/src/message.ts"]
+      "@openbot/i18n/source": ["./shared/i18n/src/source-english.ts"],
+      "@openbot/i18n/*": ["./shared/i18n/src/*"],
+      "@openbot/contracts/*": ["./shared/contracts/src/*"],
+      "@openbot/logging": ["./shared/logging/src/index.ts"],
+      "@openbot/team-client": ["./shared/team-client/src/index.ts"],
+      "@openbot/team-client/*": ["./shared/team-client/src/*"],
+      "@openbot/user-errors/*": ["./shared/user-errors/src/*"]
     }
   },
-  "include": ["src/**/*.ts", "build.ts", "catalogs.ts"]
+  "include": ["src/**/*.ts", "catalogs.ts"]
 }

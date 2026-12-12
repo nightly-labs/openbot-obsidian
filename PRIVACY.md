@@ -12,7 +12,9 @@ can remain. The plugin sends the message to the selected agent's main chat. The
 stores the message in the chat. The agent's provider and other members with chat access
 can receive the text. Removing the plugin or signing out does not delete sent messages.
 
-The plugin uses the OpenBot account service or the service you select. It sends an email
+The plugin writes to the clipboard only when you select **Copy**. It does not read the clipboard.
+
+The plugin uses `https://api.openbot.run` or the service you select. It sends an email
 address, the sign-in code, a random device ID and the device name `Obsidian` to sign in.
 It uses the account service to list servers and get connection tickets. Signal and, when
 needed, a TURN relay connect the plugin to a server. The plugin has no client analytics.
