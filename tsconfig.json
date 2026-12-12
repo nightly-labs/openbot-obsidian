@@ -1,0 +1,13 @@
+{
+  "extends": "./openbot/tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "verbatimModuleSyntax": true,
+    "paths": {
+      "@openbot/i18n": ["./catalogs.ts"],
+      "@openbot/i18n/locale": ["./openbot/packages/i18n/src/locale.ts"],
+      "@openbot/i18n/message": ["./openbot/packages/i18n/src/message.ts"]
+    }
+  },
+  "include": ["src/**/*.ts", "build.ts", "catalogs.ts"]
+}

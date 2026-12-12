@@ -1,0 +1,104 @@
+# OpenBot for Obsidian
+
+Chat with an [OpenBot](https://openbot.run) agent in the right sidebar of your vault.
+Ask a question, attach the open Markdown note, or send only the text you select.
+You can check the attachment before you send it. The plugin does not change your notes.
+
+## Requirements
+
+- Obsidian 1.11.4 or later with WebRTC support.
+- An OpenBot account and access to a server with an agent. You can run the server
+  on your computer or a VPS. You can also join a server.
+- A network connection. The plugin has no fee. Hosting and model providers can
+  charge for use. The [license](LICENSE) permits noncommercial use.
+
+You do not need Obsidian Sync, a vault API plugin, or a copy of the vault on the server.
+
+## Install
+
+In **Settings → Community plugins**, select **Browse**. If **OpenBot** is available,
+select **Install** and then **Enable**.
+
+For a manual installation or update, use the [latest release](https://github.com/nightly-labs/openbot-obsidian/releases/latest).
+
+1. Download [openbot.zip](https://github.com/nightly-labs/openbot-obsidian/releases/latest/download/openbot.zip).
+2. If OpenBot is enabled, disable it before you replace the files.
+3. Extract the `openbot` folder into `.obsidian/plugins/` in your vault. If you changed
+   the vault configuration folder, use that folder in place of `.obsidian`.
+4. Check that `main.js`, `manifest.json` and `styles.css` are directly in `plugins/openbot/`.
+5. Restart Obsidian. In **Settings → Community plugins**, enable community plugins
+   and turn on **OpenBot**.
+
+## Connect
+
+1. Select the chat icon in the ribbon or run **OpenBot: Open chat** from the command palette.
+2. Enter the email address of your OpenBot account.
+3. Keep the default **Account service URL** for an OpenBot account on `openbot.run`.
+   This also works when your server runs on your own computer or VPS. If you run
+   [your own account service](https://github.com/nightly-labs/openbot/blob/main/docs/self-hosting.md), enter its HTTPS origin,
+   for example `https://api.example.com`. Check the address before you request a code.
+4. Select **Send sign-in code**. Enter the eight characters from your email.
+5. Choose the server and agent. The panel selects the only available option automatically.
+
+If the list is empty, sign in to OpenBot on the host. Open **Server settings → Members**
+and turn on **Publish this server**. You can also accept a server invitation in OpenBot.
+Then select **Refresh servers** in the sidebar. If the server is offline, start OpenBot
+on the host and select **Retry**.
+
+## Ask about a note
+
+- **Attach note** copies the open Markdown note, including changes in the editor.
+- **Attach selection** copies only the selected text. You can also select text and run
+  **OpenBot: Ask about selected text**. An empty selection clears a previous attachment.
+- Open the attachment to review its contents. **Remove** clears it. If you change notes,
+  the preview keeps the text you attached. Attach the new note to replace it.
+- Enter a question and select **Send**. On desktop, Enter sends and Shift+Enter adds a line.
+  On mobile, Enter adds a line. If the message is too long, select a shorter passage.
+
+The message goes to the agent's main chat. You can read recent messages, follow a live reply
+and copy text. The plugin does not change any note. Changing agents or servers clears the draft.
+
+## Privacy and sign-out
+
+The account service at `openbot.run` or the service you select handles email sign-in,
+server lists and connection tickets. OpenBot Signal sets up an encrypted WebRTC
+connection to the server. A TURN relay carries encrypted traffic when needed.
+
+The plugin reads note text only when you attach it. It includes the file name and
+attached text when you send the message. The plugin masks recognized secrets.
+Check for other private information before you send. The server stores the message.
+The agent's model provider and people with access to the chat can receive it.
+The plugin does not collect analytics. See [Privacy](PRIVACY.md) for storage details
+and the [OpenBot privacy notice](https://github.com/nightly-labs/openbot/blob/main/PRIVACY.md)
+for account and server data use.
+
+Closing the panel keeps you signed in. Select **Sign out** before you disable or
+remove the plugin, or to change the account service. Sign-out clears the local
+session and requests revocation on the account service. Sent messages stay in the chat.
+
+## Build from source
+
+Use Git and [Bun](https://bun.sh/) 1.4.2. The `openbot` submodule pins the shared
+client, protocol, redaction and language code to a specific OpenBot commit.
+The build uses five packages from that repository. It does not install the desktop app.
+
+```sh
+git clone --recurse-submodules --shallow-submodules https://github.com/nightly-labs/openbot-obsidian.git
+cd openbot-obsidian
+bun install --frozen-lockfile --ignore-scripts
+bun run typecheck
+bun run build
+```
+
+If you cloned the repository without submodules, run
+`git submodule update --init --depth 1` before you install dependencies.
+
+The build writes `dist/openbot.zip` and the three files in `dist/openbot/`.
+To check a specific release, check out its tag and update the submodule first.
+After installation, sign in with a test account. Attach a note and remove it.
+Send a selection to a test agent, check the reply and sign out.
+
+## License
+
+[PolyForm Noncommercial License 1.0.0](LICENSE). The release includes the required
+notices and dependency licenses in `main.js`.

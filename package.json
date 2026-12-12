@@ -1,0 +1,45 @@
+{
+  "name": "openbot-obsidian",
+  "version": "1.0.0",
+  "description": "Chat with your OpenBot agents in the sidebar. Share the open note or selected text with a message.",
+  "private": true,
+  "type": "module",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "packageManager": "bun@1.4.2",
+  "repository": "github:nightly-labs/openbot-obsidian",
+  "scripts": {
+    "build": "bun build.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "workspaces": {
+    "packages": [
+      "openbot/packages/contracts",
+      "openbot/packages/i18n",
+      "openbot/packages/logging",
+      "openbot/packages/team-client",
+      "openbot/packages/user-errors"
+    ],
+    "catalog": {
+      "@noble/hashes": "2.4.0",
+      "@types/node": "24.19.2",
+      "effect": "4.0.6",
+      "fflate": "0.8.3",
+      "marked": "18.1.1",
+      "typescript": "7.0.2",
+      "vitest": "4.1.12"
+    }
+  },
+  "dependencies": {
+    "@openbot/contracts": "workspace:*",
+    "@openbot/i18n": "workspace:*",
+    "@openbot/logging": "workspace:*",
+    "@openbot/team-client": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "esbuild": "0.28.2",
+    "fflate": "catalog:",
+    "obsidian": "1.14.4",
+    "typescript": "catalog:"
+  }
+}

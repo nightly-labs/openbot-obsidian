@@ -1,0 +1,4 @@
+[submodule "openbot"]
+	path = openbot
+	url = https://github.com/nightly-labs/openbot.git
+	shallow = true
