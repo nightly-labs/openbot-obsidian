@@ -8,6 +8,10 @@ export interface NoteContext {
   text: string;
 }
 
+export function redactNote(note: NoteContext): NoteContext {
+  return { label: redactSecrets(note.label), text: redactSecrets(note.text) };
+}
+
 export function noteContext(name: string, value: string, selection: boolean): NoteContext | null {
   if (!value.trim()) {
     new Notice(selection ? t("extension.obsidian.noSelection") : t("extension.obsidian.empty"));
@@ -38,9 +42,10 @@ export function openNote(app: App, selection: boolean): NoteContext | null {
 export function messageText(question: string, note: NoteContext | null): string {
   const prompt = redactSecrets(question.trim());
   if (!note) return prompt;
-  const quote = note.text
+  const { label, text } = redactNote(note);
+  const quote = text
     .split(/\r\n?|\n/u)
     .map((line) => `> ${line}`)
     .join("\n");
-  return `${prompt}\n\n${note.label}\n${t("extension.obsidian.reference")}\n\n${quote}`;
+  return `${prompt}\n\n${label}\n${t("extension.obsidian.reference")}\n\n${quote}`;
 }

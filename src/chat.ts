@@ -6,7 +6,7 @@ import type { RemoteTeamEvent } from "@openbot/team-client/remote-peer";
 import { type App, Notice, Platform, setIcon } from "obsidian";
 import type { Connection } from "./connection";
 import { iconButton } from "./controls";
-import { messageText, type NoteContext, openNote } from "./note";
+import { messageText, type NoteContext, openNote, redactNote } from "./note";
 import { t } from "./text";
 
 const ANSWERS = new Set([undefined, "agentMessage", "final_answer", "agent_attachment", "image_generation"]);
@@ -115,14 +115,14 @@ export class Chat {
   attach(note: NoteContext | null): void {
     if (this.closed || this.controls.disabled) return;
     if (this.note || note) this.attempt = null;
-    this.note = note;
+    this.note = note ? redactNote(note) : null;
     this.error.empty();
     this.context.empty();
-    if (!note) return;
+    if (!this.note) return;
     const row = this.context.createDiv({ cls: "openbot-row openbot-context" });
     const preview = row.createEl("details");
-    preview.createEl("summary", { text: note.label });
-    preview.createDiv({ cls: "openbot-text", text: note.text, attr: { dir: "auto" } });
+    preview.createEl("summary", { text: this.note.label });
+    preview.createDiv({ cls: "openbot-text", text: this.note.text, attr: { dir: "auto" } });
     iconButton(row, "x", t("common.remove"), () => {
       this.attach(null);
       this.editor.focus();
