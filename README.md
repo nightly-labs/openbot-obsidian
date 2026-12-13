@@ -61,8 +61,9 @@ and copy text. The plugin does not change any note. Changing agents or servers c
 ## Privacy and sign-out
 
 The account service at `https://api.openbot.run` or the service you select handles email sign-in,
-server lists and connection tickets. OpenBot Signal sets up an encrypted WebRTC
-connection to the server. A TURN relay carries encrypted traffic when needed.
+server lists and connection tickets. OpenBot Signal sets up WebRTC. A TURN relay can carry
+the encrypted traffic. If WebRTC is slow to connect and both ends support the Team relay,
+the plugin can use an encrypted WebSocket connection through Signal.
 
 The plugin reads note text only when you attach it. It includes the file name and
 attached text when you send the message. The plugin masks recognized secrets.
