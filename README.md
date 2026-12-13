@@ -77,6 +77,23 @@ Closing the panel keeps you signed in. Select **Sign out** before you disable or
 remove the plugin, or to change the account service. Sign-out clears the local
 session and requests revocation on the account service. Sent messages stay in the chat.
 
+## Verify a download
+
+From version 1.0.3, the [release workflow](.github/workflows/release.yml) creates a GitHub
+build attestation for each of the four downloads. To check a file, use the
+[GitHub CLI](https://cli.github.com/manual/gh_attestation_verify) in the download directory.
+Set the version to the tag you selected.
+
+```sh
+version=1.0.3
+gh attestation verify main.js --repo nightly-labs/openbot-obsidian \
+  --source-ref "refs/tags/$version" \
+  --signer-workflow nightly-labs/openbot-obsidian/.github/workflows/release.yml
+```
+
+You can replace `main.js` with `styles.css`, `manifest.json` or `openbot.zip`.
+Use the original download. Obsidian can add a marker to the installed JavaScript file.
+
 ## Build from source
 
 Use Git, Node.js 22.12 or later and npm. To build a specific release, check out
@@ -104,6 +121,20 @@ build the plugin and compare the three files with the files in the tested build.
 
 After installation, sign in with a test account. Attach a note and remove it.
 Send a selection to a test agent, check the reply and sign out.
+
+## Prepare a release
+
+Check that the tag, manifest, package and lockfile use the same version. The tag must point
+to the tested commit on `main`. Run the workflow for that tag.
+
+```sh
+version=$(node -p 'require("./manifest.json").version')
+gh workflow run release.yml --ref "$version"
+```
+
+After both jobs pass, download the `openbot` artifact from that run.
+Verify all four attestations and compare each file with the tested build.
+Publish those four files on the GitHub release for the tag. The workflow does not publish releases.
 
 ## License
 
