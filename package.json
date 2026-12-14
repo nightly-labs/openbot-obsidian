@@ -5,7 +5,7 @@
   "private": true,
   "type": "module",
   "license": "PolyForm-Noncommercial-1.0.0",
-  "repository": "github:nightly-labs/openbot-obsidian",
+  "repository": "github:openbot-hub/openbot-obsidian",
   "scripts": {
     "build": "node scripts/build.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.json"

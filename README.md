@@ -19,9 +19,9 @@ You do not need Obsidian Sync, a vault API plugin, or a copy of the vault on the
 In **Settings → Community plugins**, select **Browse**. If **OpenBot** is available,
 select **Install** and then **Enable**.
 
-For a manual installation or update, use the [latest release](https://github.com/nightly-labs/openbot-obsidian/releases/latest).
+For a manual installation or update, use the [latest release](https://github.com/openbot-hub/openbot-obsidian/releases/latest).
 
-1. Download [openbot.zip](https://github.com/nightly-labs/openbot-obsidian/releases/latest/download/openbot.zip).
+1. Download [openbot.zip](https://github.com/openbot-hub/openbot-obsidian/releases/latest/download/openbot.zip).
 2. If OpenBot is enabled, disable it before you replace the files.
 3. Extract the `openbot` folder into `.obsidian/plugins/` in your vault. If you changed
    the vault configuration folder, use that folder in place of `.obsidian`.
@@ -83,11 +83,21 @@ session and requests revocation on the account service. Sent messages stay in th
 From version 1.0.3, the [release workflow](.github/workflows/release.yml) creates a GitHub
 build attestation for each of the four downloads. To check a file, use the
 [GitHub CLI](https://cli.github.com/manual/gh_attestation_verify) in the download directory.
-Set the version to the tag you selected.
+Set the version to the tag you selected. For releases after 1.0.4:
 
 ```sh
-version=1.0.3
-gh attestation verify main.js --repo nightly-labs/openbot-obsidian \
+version=1.0.5
+gh attestation verify main.js --repo openbot-hub/openbot-obsidian \
+  --source-ref "refs/tags/$version" \
+  --signer-workflow openbot-hub/openbot-obsidian/.github/workflows/release.yml
+```
+
+Versions 1.0.3 and 1.0.4 were built before the repository moved from `nightly-labs` to
+`openbot-hub`. Their attestations stay with the old owner:
+
+```sh
+version=1.0.4
+gh attestation verify main.js --owner nightly-labs \
   --source-ref "refs/tags/$version" \
   --signer-workflow nightly-labs/openbot-obsidian/.github/workflows/release.yml
 ```
@@ -101,7 +111,7 @@ Use Git, Node.js 22.12 or later and npm. To build a specific release, check out
 the tag for that release before you install the dependencies.
 
 ```sh
-git clone https://github.com/nightly-labs/openbot-obsidian.git
+git clone https://github.com/openbot-hub/openbot-obsidian.git
 cd openbot-obsidian
 npm ci --ignore-scripts
 npm run typecheck
